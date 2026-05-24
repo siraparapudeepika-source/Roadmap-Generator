@@ -37,50 +37,100 @@ export function AICourseGenerator({ onGenerate, onCancel }: AICourseGeneratorPro
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleGenerate = async () => {
-    if (!title.trim()) {
-      setError('Please enter a course title');
-      return;
-    }
+ const handleGenerate = async () => {
 
-    setLoading(true);
-    setError(null);
+  if (!title.trim()) {
 
-    try {
-      const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
-      const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+    setError(
+      'Please enter a course title'
+    );
 
-      const response = await fetch(`${supabaseUrl}/functions/v1/ai-course-generator`, {
+    return;
+  }
+
+  setLoading(true);
+
+  setError(null);
+
+  try {
+
+    const response = await fetch(
+      'https://roadmap-generator-backend-fxmi.onrender.com/api/ai/generate-roadmap',
+      {
         method: 'POST',
+
         headers: {
           'Content-Type': 'application/json',
-          'Authorization': `Bearer ${supabaseAnonKey}`,
         },
+
         body: JSON.stringify({
-          courseRequest: {
-            title: title.trim(),
-            description: description.trim(),
-            category: category.trim() || 'General',
-            difficulty,
-            targetAudience: targetAudience.trim(),
-            numModules,
-          },
+
+          goal: `
+            Create a complete course roadmap for:
+
+            Course Title:
+            ${title}
+
+            Description:
+            ${description}
+
+            Category:
+            ${category}
+
+            Difficulty:
+            ${difficulty}
+
+            Target Audience:
+            ${targetAudience}
+
+            Number of Modules:
+            ${numModules}
+
+            Return structured JSON.
+          `,
+
         }),
-      });
 
-      if (!response.ok) {
-        const errData = await response.json();
-        throw new Error(errData.error || 'Failed to generate course');
       }
+    );
 
-      const data = await response.json();
-      onGenerate(data.course);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to generate course');
-    } finally {
-      setLoading(false);
+    if (!response.ok) {
+
+      const text =
+        await response.text();
+
+      throw new Error(
+        text || 'Failed to generate course'
+      );
     }
-  };
+
+    const data = await response.json();
+
+console.log(data);
+
+const parsedRoadmap =
+  JSON.parse(data.roadmap);
+
+console.log(parsedRoadmap);
+
+onGenerate(parsedRoadmap);
+
+  } catch (err) {
+
+    console.error(err);
+
+    setError(
+      err instanceof Error
+        ? err.message
+        : 'Failed to generate course'
+    );
+
+  } finally {
+
+    setLoading(false);
+
+  }
+};
 
   return (
     <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">

@@ -21,11 +21,18 @@ function App() {
   const [editingCourse, setEditingCourse] = useState<Course | null>(null);
   const [notification, setNotification] = useState<{ type: 'success' | 'error'; message: string } | null>(null);
   const [authView, setAuthView] = useState<AuthView>('login');
-
+const [selectedCourse, setSelectedCourse] = useState<any>(null);
   const { user, loading: authLoading, signOut } = useAuth();
-  const { courses, loading: coursesLoading, refetch: refetchCourses } = useCourses();
+  // const { courses, loading: coursesLoading, refetch: refetchCourses } = useCourses();
   const { course, loading: courseLoading, refetch: refetchCourse } = useCourse(selectedCourseId);
   const mutations = useCourseMutations();
+const [courses, setCourses] =
+  useState<any[]>([]);
+const [loading, setLoading] =
+  useState(false);
+
+const [showAIModal, setShowAIModal] =
+  useState(false);
 
   const showNotification = (type: 'success' | 'error', message: string) => {
     setNotification({ type, message });
@@ -210,11 +217,22 @@ function App() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {view === 'list' ? (
           <CourseList
-            courses={courses}
-            loading={coursesLoading}
-            onSelectCourse={handleSelectCourse}
-            onCreateCourse={handleCreateCourse}
-            onAIGenerate={() => setShowAIGenerator(true)}
+             courses={courses}
+  loading={loading}
+
+  onSelectCourse={(course) => {
+
+    setSelectedCourse(course);
+
+  }}
+
+  onCreateCourse={() => {}}
+
+  onAIGenerate={() => {
+
+    setShowAIModal(true);
+
+  }}
           />
         ) : course ? (
           <CourseDetail
@@ -258,10 +276,73 @@ function App() {
 
       {showAIGenerator && (
         <AICourseGenerator
-          onGenerate={handleAIGenerate}
-          onCancel={() => setShowAIGenerator(false)}
+          onGenerate={(course) => {
+
+    const newCourse = {
+      ...course,
+
+      id: Date.now().toString(),
+
+      difficulty: 'Beginner',
+
+      category: 'Programming',
+    };
+
+    // ADD TO HOMEPAGE LIST
+    setCourses((prev) => [
+      newCourse,
+      ...prev,
+    ]);
+
+    // OPEN DETAIL PAGE
+    setSelectedCourse(newCourse);
+
+  }}
+          onCancel={() => setShowAIModal(false)}
         />
       )}
+
+      {showAIModal && (
+
+  <AICourseGenerator
+
+    onClose={() =>
+      setShowAIModal(false)
+    }
+
+    onGenerate={(course) => {
+
+      const newCourse = {
+        ...course,
+        id: Date.now().toString(),
+      };
+
+      setCourses((prev) => [
+        newCourse,
+        ...prev,
+      ]);
+
+      setSelectedCourse(newCourse);
+
+      setShowAIModal(false);
+
+    }}
+
+  />
+
+)}
+
+      {selectedCourse && (
+
+  <CourseDetail
+    course={selectedCourse}
+    loading={false}
+    onBack={() =>
+      setSelectedCourse(null)
+    }
+  />
+
+)}
     </div>
   );
 }

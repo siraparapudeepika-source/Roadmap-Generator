@@ -8,6 +8,7 @@ interface RegisterProps {
 
 export function Register({ onSwitchToLogin }: RegisterProps) {
   const [email, setEmail] = useState('');
+  const [name, setName] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export function Register({ onSwitchToLogin }: RegisterProps) {
 
     setLoading(true);
 
-    const { error } = await signUp(email, password);
+    const { error } = await signUp(name, email, password);
 
     if (error) {
       setError(error.message === 'User already registered'
@@ -104,6 +105,12 @@ export function Register({ onSwitchToLogin }: RegisterProps) {
             )}
 
             <form onSubmit={handleSubmit} className="space-y-5">
+              <input
+  type="text"
+  placeholder="Full Name"
+  value={name}
+  onChange={(e) => setName(e.target.value)}
+/>
               <div>
                 <label className="block text-sm font-medium text-gray-700 mb-2">
                   Email Address
